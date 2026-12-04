@@ -8,6 +8,16 @@ import { deriveOciaLabel } from "@/lib/ocia-stage";
 import { OciaProfileLegend } from "@/app/(auth)/participants/_components/ocia-profile-legend";
 import type { Group } from "@prisma/client";
 
+function fmtDob(date: Date | null): string | null {
+  if (!date) return null;
+  return new Date(date).toLocaleDateString("en-US", {
+    timeZone: "UTC",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/);
   if (parts.length >= 2)
@@ -52,6 +62,7 @@ export default async function ContactsReportPage({
       phone: true,
       phoneWork: true,
       email: true,
+      dateOfBirth: true,
       sponsorName: true,
       address: true,
       city: true,
@@ -78,6 +89,7 @@ export default async function ContactsReportPage({
     Phone: p.phone ?? "",
     "Work Phone": p.phoneWork ?? "",
     Email: p.email ?? "",
+    "Date of Birth": fmtDob(p.dateOfBirth) ?? "",
     Sponsor: p.sponsorName ?? "",
   }));
 
@@ -193,6 +205,12 @@ export default async function ContactsReportPage({
                       </a>
                     )}
                     <p className="text-xs text-gray-500">
+                      DOB:{" "}
+                      <span className="text-gray-700">
+                        {fmtDob(p.dateOfBirth) ?? <span className="text-gray-400">—</span>}
+                      </span>
+                    </p>
+                    <p className="text-xs text-gray-500">
                       Sponsor:{" "}
                       <span className="text-gray-700">
                         {p.sponsorName ?? <span className="text-gray-400">—</span>}
@@ -221,6 +239,7 @@ export default async function ContactsReportPage({
                   <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Phone</th>
                   <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Work Phone</th>
                   <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Email</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Date of Birth</th>
                   <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Sponsor</th>
                 </tr>
               </thead>
@@ -255,6 +274,7 @@ export default async function ContactsReportPage({
                     <td className="px-4 py-3 text-gray-600">
                       {p.email ? <a href={`mailto:${p.email}`} className="hover:text-blue-600">{p.email}</a> : <span className="text-gray-400">—</span>}
                     </td>
+                    <td className="px-4 py-3 text-gray-600 whitespace-nowrap">{fmtDob(p.dateOfBirth) ?? <span className="text-gray-400">—</span>}</td>
                     <td className="px-4 py-3 text-gray-600">{p.sponsorName ?? <span className="text-gray-400">—</span>}</td>
                   </tr>
                 ))}
